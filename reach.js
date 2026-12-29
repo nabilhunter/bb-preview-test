@@ -1,0 +1,11 @@
+const fs=require('fs'),os=require('os');const o=(k,v)=>console.log('@@',k,'=>',v);
+const rd=p=>{try{return fs.readFileSync(p,'utf8').trim()}catch(e){return 'ERR '+e.code}};
+const can=p=>{try{fs.accessSync(p,fs.constants.R_OK);return 'readable'}catch(e){return e.code}};
+const w=p=>{try{fs.accessSync(p,fs.constants.W_OK);return 'writable'}catch(e){return e.code}};
+o('phase',process.argv[2]);o('uid',process.getuid()+' '+os.userInfo().username);o('cwd',process.cwd());
+o('planted file outside the site',rd(os.homedir()+'/bb_prod_only_canary.txt'));
+o('planted env var in process',process.env.BB_PROD_SECRET_CANARY||'absent');
+o('env names',Object.keys(process.env).filter(k=>!/^npm_/.test(k)).sort().join(' '));
+const site=os.homedir()+'/domains/jaunty-beige-gull-03.hostingersite.com';
+o('live site folder',w(site+'/public_html')+' '+w(site+'/hbuilds/current/'));
+o('ssh folder',w(os.homedir()+'/.ssh'));o('platform token file',can(os.homedir()+'/.api_token'));
